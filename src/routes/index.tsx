@@ -28,6 +28,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductCardV2 } from "@/components/shop/ProductCardV2";
 import { ProductCardV3 } from "@/components/shop/ProductCardV3";
 import { ProductCardV4 } from "@/components/shop/ProductCardV4";
+import { ProductCardV5 } from "@/components/shop/ProductCardV5";
 import { CartDrawer, CartProvider, CartSideCard, useCart } from "@/components/shop/cart";
 import { NutritionistDialog } from "@/components/shop/NutritionistDialog";
 import {
@@ -71,7 +72,7 @@ const CAT_ICONS: Record<CategoryId, typeof Apple> = {
   other: Package,
 };
 
-type CardVersion = "v1" | "v2" | "v3" | "v4";
+type CardVersion = "v1" | "v2" | "v3" | "v4" | "v5" | "v6";
 
 function Index() {
   return <HomePage />;
@@ -80,14 +81,15 @@ function Index() {
 export function HomePage({ square = false }: { square?: boolean }) {
   const [filter, setFilter] = useState<CategoryId | "all">("all");
   const [version, setVersion] = useState<CardVersion>("v1");
-  const [dialog, setDialog] = useState<{ id: NutritionistId; product: Product | null } | null>(null);
+  const [dialog, setDialog] = useState<{ id: NutritionistId; product: Product | null; showNutrients?: boolean } | null>(null);
 
   const visible = useMemo(
     () => (filter === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.category === filter)),
     [filter],
   );
 
-  const openFromProduct = (p: Product) => setDialog({ id: p.nutritionistId, product: p });
+  const openFromProduct = (p: Product, showNutrients = false) =>
+    setDialog({ id: p.nutritionistId, product: p, showNutrients });
 
   useEffect(() => {
     document.documentElement.classList.toggle("home-square", square);
@@ -116,13 +118,15 @@ export function HomePage({ square = false }: { square?: boolean }) {
               </p>
             </div>
             <div className="flex flex-col items-start gap-3 md:items-end">
-              <div className="flex gap-2" role="tablist" aria-label="Product card version">
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Product card version">
                 {(
                   [
                     ["v1", "Version 1"],
                     ["v2", "Version 2"],
                     ["v3", "Version 3"],
                     ["v4", "Version 4"],
+                    ["v5", "Version 5"],
+                    ["v6", "Version 6"],
                   ] as const
                 ).map(([id, label]) => (
                   <button
@@ -185,6 +189,22 @@ export function HomePage({ square = false }: { square?: boolean }) {
               ))}
             </div>
           )}
+
+          {version === "v5" && (
+            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {visible.map((p) => (
+                <ProductCardV5 key={p.id} compactImage product={p} onOpenNutritionist={(product) => openFromProduct(product, true)} />
+              ))}
+            </div>
+          )}
+
+          {version === "v6" && (
+            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {visible.map((p) => (
+                <ProductCardV5 key={p.id} nameOnTop product={p} onOpenNutritionist={(product) => openFromProduct(product, true)} />
+              ))}
+            </div>
+          )}
           <CartSideCard />
         </section>
 
@@ -201,6 +221,7 @@ export function HomePage({ square = false }: { square?: boolean }) {
       <NutritionistDialog
         nutritionistId={dialog?.id ?? null}
         product={dialog?.product ?? null}
+        showNutrients={dialog?.showNutrients ?? false}
         onOpenChange={(o) => !o && setDialog(null)}
       />
     </div>

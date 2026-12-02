@@ -1,15 +1,16 @@
-import { Award, BadgeCheck, Briefcase, Hospital, MessageSquareQuote, Star } from "lucide-react";
+import { Award, BadgeCheck, Beef, Briefcase, Citrus, Droplet, Droplets, Hospital, Leaf, MessageSquareQuote, Sprout, Star, Zap } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { NUTRITIONISTS, categoryClass, type Nutritionist, type NutritionistId, type Product } from "@/lib/shop-data";
+import { NUTRITIONISTS, categoryClass, type Nutritionist, type NutritionistId, type Nutrients, type Product } from "@/lib/shop-data";
 import { cn } from "@/lib/utils";
 
 type Props = {
   nutritionistId: NutritionistId | null;
   product: Product | null;
+  showNutrients?: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
-export function NutritionistDialog({ nutritionistId, product, onOpenChange }: Props) {
+export function NutritionistDialog({ nutritionistId, product, showNutrients = false, onOpenChange }: Props) {
   const person: Nutritionist | undefined = nutritionistId ? NUTRITIONISTS[nutritionistId] : undefined;
 
   return (
@@ -67,6 +68,8 @@ export function NutritionistDialog({ nutritionistId, product, onOpenChange }: Pr
                 ))}
               </section>
 
+              {product && showNutrients && <NutrientPanel nutrients={product.nutrients} />}
+
               {product && (
                 <section className="rounded-2xl bg-cat-soft p-4 ring-1 ring-cat/40">
                   <div className="flex items-center justify-between gap-3">
@@ -85,6 +88,39 @@ export function NutritionistDialog({ nutritionistId, product, onOpenChange }: Pr
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function NutrientPanel({ nutrients: n }: { nutrients: Nutrients }) {
+  const items = [
+    { label: "Cal", value: n.cal, icon: Zap, tone: "bg-n-cal-soft text-n-cal" },
+    { label: "Protein", value: n.protein, icon: Beef, tone: "bg-n-protein-soft text-n-protein" },
+    { label: "Carbs", value: n.carbs, icon: Droplet, tone: "bg-n-carbs-soft text-n-carbs" },
+    { label: "Fat", value: n.fat, icon: Droplets, tone: "bg-n-fat-soft text-n-fat" },
+    { label: "Fiber", value: n.fiber, icon: Sprout, tone: "bg-n-fiber-soft text-n-fiber" },
+    { label: n.vitamin.label, value: n.vitamin.value, icon: Citrus, tone: "bg-n-vit-soft text-n-vit" },
+  ];
+
+  return (
+    <section className="rounded-2xl border bg-card p-4 shadow-sm">
+      <h4 className="flex items-center gap-2 text-base font-bold text-ink">
+        <Leaf className="size-5 fill-leaf/30 text-leaf" />
+        Nutrition &amp; Vitamins
+      </h4>
+      <dl className="mt-3 grid grid-cols-3 gap-x-2 gap-y-3">
+        {items.map(({ label, value, icon: Icon, tone }) => (
+          <div key={label} className="flex min-w-0 items-center gap-1.5">
+            <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", tone)}>
+              <Icon className="size-4" />
+            </span>
+            <div className="min-w-0 leading-tight">
+              <dd className="truncate text-sm font-bold text-ink">{value}</dd>
+              <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+            </div>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
