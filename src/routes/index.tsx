@@ -29,6 +29,7 @@ import { ProductCardV2 } from "@/components/shop/ProductCardV2";
 import { ProductCardV3 } from "@/components/shop/ProductCardV3";
 import { ProductCardV4 } from "@/components/shop/ProductCardV4";
 import { ProductCardV5 } from "@/components/shop/ProductCardV5";
+import { ProductCardV7 } from "@/components/shop/ProductCardV7";
 import { CartDrawer, CartProvider, CartSideCard, useCart } from "@/components/shop/cart";
 import { NutritionistDialog } from "@/components/shop/NutritionistDialog";
 import {
@@ -72,7 +73,7 @@ const CAT_ICONS: Record<CategoryId, typeof Apple> = {
   other: Package,
 };
 
-type CardVersion = "v1" | "v2" | "v3" | "v4" | "v5" | "v6";
+type CardVersion = "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7";
 
 function Index() {
   return <HomePage />;
@@ -127,6 +128,7 @@ export function HomePage({ square = false }: { square?: boolean }) {
                     ["v4", "Version 4"],
                     ["v5", "Version 5"],
                     ["v6", "Version 6"],
+                    ["v7", "Version 7"],
                   ] as const
                 ).map(([id, label]) => (
                   <button
@@ -202,6 +204,19 @@ export function HomePage({ square = false }: { square?: boolean }) {
             <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {visible.map((p) => (
                 <ProductCardV5 key={p.id} nameOnTop product={p} onOpenNutritionist={(product) => openFromProduct(product, true)} />
+              ))}
+            </div>
+          )}
+
+          {version === "v7" && (
+            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {visible.map((p) => (
+                <ProductCardV7
+                  key={p.id}
+                  product={p}
+                  initialColor={p.id === "banana" ? "#1e3a8a" : p.id === "broccoli" ? "#074028" : p.id === "mango" ? "#c2410c" : undefined}
+                  onOpenNutritionist={(product) => openFromProduct(product, true)}
+                />
               ))}
             </div>
           )}
