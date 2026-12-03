@@ -27,6 +27,7 @@ export function ProductCardV7({ product, initialColor, onOpenNutritionist }: Pro
   const [color, setColor] = useState(initialColor ?? "#ffffff");
   const [cartColor, setCartColor] = useState("#1f9d4a");
   const [textColor, setTextColor] = useState("#ffffff");
+  const [radius, setRadius] = useState(26);
   const colored = Boolean(initialColor);
   useEffect(() => {
     if (initialColor) setColor(initialColor);
@@ -45,11 +46,24 @@ export function ProductCardV7({ product, initialColor, onOpenNutritionist }: Pro
           <Swatch label="Bg" value={color} onChange={setColor} name={product.name} />
           <Swatch label="Cart" value={cartColor} onChange={setCartColor} name={product.name} />
           <Swatch label="Text" value={textColor} onChange={setTextColor} name={product.name} />
+          <label className="flex items-center gap-1.5 rounded-lg border border-black/10 bg-white px-1.5 py-1 shadow-sm">
+            <span className="text-[0.62rem] font-semibold uppercase tracking-wide text-ink/50">Radius</span>
+            <input
+              type="range"
+              min={0}
+              max={48}
+              value={radius}
+              onChange={(event) => setRadius(Number(event.target.value))}
+              aria-label={`${product.name} border radius`}
+              className="h-1 w-16 cursor-pointer accent-[#1f9d4a]"
+            />
+            <span className="w-7 font-mono text-[0.62rem] font-semibold text-ink/55">{radius}px</span>
+          </label>
         </div>
       )}
     <article
-      className="flex h-full flex-1 flex-col rounded-[1.6rem] bg-white p-3 shadow-sm ring-1 ring-black/5"
-      style={colored ? { backgroundColor: color } : undefined}
+      className={`flex h-full flex-1 flex-col bg-white p-3 shadow-sm ring-1 ring-black/5 ${colored ? "" : "rounded-[1.6rem]"}`}
+      style={colored ? { backgroundColor: color, borderRadius: radius } : undefined}
     >
       <header className="flex items-start gap-2.5 px-1 pt-1">
         <Tooltip>
@@ -103,7 +117,10 @@ export function ProductCardV7({ product, initialColor, onOpenNutritionist }: Pro
         </button>
       </header>
 
-      <div className="relative mt-2 flex flex-1 items-center justify-center overflow-hidden rounded-[1.35rem] bg-gradient-to-b from-[#e7f8ea] to-[#f4fbf5] px-6 py-4">
+      <div
+        className={`relative mt-2 flex flex-1 items-center justify-center overflow-hidden bg-gradient-to-b from-[#e7f8ea] to-[#f4fbf5] px-6 py-4 ${colored ? "" : "rounded-[1.35rem]"}`}
+        style={colored ? { borderRadius: Math.max(0, radius - 8) } : undefined}
+      >
         <Leaf aria-hidden className="absolute left-3 top-4 size-7 -rotate-12 text-[#b7e7c2]" />
         <Leaf aria-hidden className="absolute right-4 top-6 size-8 rotate-45 text-[#c6edcf]" />
         <Leaf aria-hidden className="absolute bottom-3 left-6 size-6 rotate-12 text-[#c6edcf]" />
@@ -124,17 +141,17 @@ export function ProductCardV7({ product, initialColor, onOpenNutritionist }: Pro
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
-        <Meta icon={CalendarDays} value={product.date} label={product.dateLabel} tone="bg-[#e7f8ea] text-[#178a3e]" />
-        <Meta icon={MapPin} value={product.from} label="From" tone="bg-[#e7f3ff] text-[#2b7fd4]" />
-        <Meta icon={Leaf} value={product.organic ? "Organic" : "Tested"} label="Type" tone="bg-[#fff4d6] text-[#c47d12]" />
+        <Meta icon={CalendarDays} value={product.date} label={product.dateLabel} tone="bg-[#e7f8ea] text-[#178a3e]" radius={colored ? radius : undefined} />
+        <Meta icon={MapPin} value={product.from} label="From" tone="bg-[#e7f3ff] text-[#2b7fd4]" radius={colored ? radius : undefined} />
+        <Meta icon={Leaf} value={product.organic ? "Organic" : "Tested"} label="Type" tone="bg-[#fff4d6] text-[#c47d12]" radius={colored ? radius : undefined} />
       </div>
 
       <div className="mt-3 grid grid-cols-[1.4fr_1fr] gap-2">
         <button
           type="button"
           onClick={() => add(product)}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-sm font-bold transition hover:brightness-110 ${colored ? "" : "bg-[#1f9d4a] text-white"}`}
-          style={colored ? { backgroundColor: cartColor, color: isLight(cartColor) ? "#172033" : "#ffffff" } : undefined}
+          className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-bold transition hover:brightness-110 ${colored ? "" : "rounded-full bg-[#1f9d4a] text-white"}`}
+          style={colored ? { backgroundColor: cartColor, color: isLight(cartColor) ? "#172033" : "#ffffff", borderRadius: radius } : undefined}
         >
           <ShoppingCart className="size-4" />
           {qty > 0 ? `Added · ${qty}` : "Add to Cart"}
@@ -143,7 +160,8 @@ export function ProductCardV7({ product, initialColor, onOpenNutritionist }: Pro
           type="button"
           aria-pressed={wished}
           onClick={() => setWished((on) => !on)}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#cfe8d6] bg-white px-3 py-2.5 text-sm font-semibold text-ink transition hover:bg-[#f3fbf5]"
+          className={`inline-flex items-center justify-center gap-1.5 border border-[#cfe8d6] bg-white px-3 py-2.5 text-sm font-semibold text-ink transition hover:bg-[#f3fbf5] ${colored ? "" : "rounded-full"}`}
+          style={colored ? { borderRadius: radius } : undefined}
         >
           <Heart className={wished ? "size-4 fill-[#1f9d4a] text-[#1f9d4a]" : "size-4 text-ink/70"} />
           Wishlist
@@ -170,9 +188,9 @@ function Swatch({ label, value, onChange, name }: { label: string; value: string
   );
 }
 
-function Meta({ icon: Icon, value, label, tone }: { icon: typeof Leaf; value: string; label: string; tone: string }) {
+function Meta({ icon: Icon, value, label, tone, radius }: { icon: typeof Leaf; value: string; label: string; tone: string; radius?: number }) {
   return (
-    <div className={`min-w-0 rounded-2xl px-1.5 py-2 ${tone}`}>
+    <div className={`min-w-0 px-1.5 py-2 ${tone} ${radius === undefined ? "rounded-2xl" : ""}`} style={radius === undefined ? undefined : { borderRadius: radius }}>
       <p className="flex items-center justify-center gap-1 truncate text-[0.78rem] font-semibold text-ink">
         <Icon className="size-3.5 shrink-0" />
         <span className="truncate">{value}</span>
