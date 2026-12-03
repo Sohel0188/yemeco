@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { useCart } from "@/components/shop/cart";
-import { CalendarDays, Heart, Leaf, MapPin, ShoppingCart, Star } from "lucide-react";
+import { CalendarDays, Heart, Leaf, MapPin, Star } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NUTRITIONISTS, VENDORS, type Product } from "@/lib/shop-data";
 
@@ -21,11 +20,8 @@ function isLight(hex: string) {
 export function ProductCardV7({ product, initialColor, onOpenNutritionist }: Props) {
   const vendor = VENDORS[product.vendorId];
   const nutritionist = NUTRITIONISTS[product.nutritionistId];
-  const { add, lines } = useCart();
-  const qty = lines.find((line) => line.product.id === product.id)?.qty ?? 0;
   const [wished, setWished] = useState(false);
   const [color, setColor] = useState(initialColor ?? "#ffffff");
-  const [cartColor, setCartColor] = useState("#1f9d4a");
   const [textColor, setTextColor] = useState("#ffffff");
   const [radius, setRadius] = useState(26);
   const colored = Boolean(initialColor);
@@ -44,7 +40,6 @@ export function ProductCardV7({ product, initialColor, onOpenNutritionist }: Pro
       {colored && (
         <div className="mb-2 flex flex-wrap items-center justify-center gap-1.5">
           <Swatch label="Bg" value={color} onChange={setColor} name={product.name} />
-          <Swatch label="Cart" value={cartColor} onChange={setCartColor} name={product.name} />
           <Swatch label="Text" value={textColor} onChange={setTextColor} name={product.name} />
           <label className="flex items-center gap-1.5 rounded-lg border border-black/10 bg-white px-1.5 py-1 shadow-sm">
             <span className="text-[0.62rem] font-semibold uppercase tracking-wide text-ink/50">Radius</span>
@@ -94,27 +89,38 @@ export function ProductCardV7({ product, initialColor, onOpenNutritionist }: Pro
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onOpenNutritionist(product)}
-          className={`flex shrink-0 items-center gap-1.5 rounded-xl px-1 py-0.5 outline-none transition focus-visible:ring-4 focus-visible:ring-leaf ${lightText ? "hover:bg-white/15" : "hover:bg-leaf-soft"}`}
-          aria-label={`${nutritionist.name}, nutritionist review ${product.rating.toFixed(1)}`}
-        >
-          <img
-            src={nutritionist.photo}
-            alt=""
-            width={36}
-            height={36}
-            className="size-9 rounded-full object-cover ring-2 ring-white"
-          />
-          <span className="flex flex-col items-start">
-            <span className={`text-[0.62rem] font-medium leading-none ${colored ? "" : lightText ? "text-white/70" : "text-ink/45"}`} style={mutedStyle}>Nutritionist Review</span>
-            <span className={`mt-0.5 flex items-center gap-1 font-display text-lg font-extrabold leading-none ${colored ? "" : lightText ? "text-white" : "text-ink"}`} style={textStyle}>
-              <Star className="size-4 fill-sun text-sun" />
-              {product.rating.toFixed(1)}
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
+            onClick={() => onOpenNutritionist(product)}
+            className={`flex items-center gap-1.5 rounded-xl px-1 py-0.5 outline-none transition focus-visible:ring-4 focus-visible:ring-leaf ${lightText ? "hover:bg-white/15" : "hover:bg-leaf-soft"}`}
+            aria-label={`${nutritionist.name}, nutritionist review ${product.rating.toFixed(1)}`}
+          >
+            <img
+              src={nutritionist.photo}
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 rounded-full object-cover ring-2 ring-white"
+            />
+            <span className="flex flex-col items-start">
+              <span className={`text-[0.62rem] font-medium leading-none ${colored ? "" : lightText ? "text-white/70" : "text-ink/45"}`} style={mutedStyle}>Nutritionist Review</span>
+              <span className={`mt-0.5 flex items-center gap-1 font-display text-lg font-extrabold leading-none ${colored ? "" : lightText ? "text-white" : "text-ink"}`} style={textStyle}>
+                <Star className="size-4 fill-sun text-sun" />
+                {product.rating.toFixed(1)}
+              </span>
             </span>
-          </span>
-        </button>
+          </button>
+          <button
+            type="button"
+            aria-pressed={wished}
+            aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
+            onClick={() => setWished((on) => !on)}
+            className="grid size-8 shrink-0 place-items-center rounded-full outline-none transition hover:bg-black/5 focus-visible:ring-4 focus-visible:ring-leaf"
+          >
+            <Heart className={wished ? "size-5 fill-[#1f9d4a] text-[#1f9d4a]" : lightText ? "size-5 text-white" : "size-5 text-ink/70"} />
+          </button>
+        </div>
       </header>
 
       <div
@@ -146,27 +152,6 @@ export function ProductCardV7({ product, initialColor, onOpenNutritionist }: Pro
         <Meta icon={Leaf} value={product.organic ? "Organic" : "Tested"} label="Type" tone="bg-[#fff4d6] text-[#c47d12]" radius={colored ? radius : undefined} />
       </div>
 
-      <div className="mt-3 grid grid-cols-[1.4fr_1fr] gap-2">
-        <button
-          type="button"
-          onClick={() => add(product)}
-          className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-bold transition hover:brightness-110 ${colored ? "" : "rounded-full bg-[#1f9d4a] text-white"}`}
-          style={colored ? { backgroundColor: cartColor, color: isLight(cartColor) ? "#172033" : "#ffffff", borderRadius: radius } : undefined}
-        >
-          <ShoppingCart className="size-4" />
-          {qty > 0 ? `Added · ${qty}` : "Add to Cart"}
-        </button>
-        <button
-          type="button"
-          aria-pressed={wished}
-          onClick={() => setWished((on) => !on)}
-          className={`inline-flex items-center justify-center gap-1.5 border border-[#cfe8d6] bg-white px-3 py-2.5 text-sm font-semibold text-ink transition hover:bg-[#f3fbf5] ${colored ? "" : "rounded-full"}`}
-          style={colored ? { borderRadius: radius } : undefined}
-        >
-          <Heart className={wished ? "size-4 fill-[#1f9d4a] text-[#1f9d4a]" : "size-4 text-ink/70"} />
-          Wishlist
-        </button>
-      </div>
     </article>
     </div>
   );

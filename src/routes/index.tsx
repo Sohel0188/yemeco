@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Cookie,
   Heart,
-  Leaf,
   Menu,
   Package,
   Pill,
@@ -23,6 +22,7 @@ import {
   Wallet,
 } from "lucide-react";
 import heroImg from "@/assets/hero-basket.jpg";
+import logo from "@/assets/logo.webp";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductCardV2 } from "@/components/shop/ProductCardV2";
@@ -277,13 +277,8 @@ function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-lg">
       <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-3 md:gap-8 md:px-8">
-        <a href="#" className="flex shrink-0 items-center gap-2">
-          <span className="grid size-10 place-items-center rounded-2xl bg-primary text-primary-foreground">
-            <Leaf className="size-5" />
-          </span>
-          <span className="font-display text-2xl font-extrabold text-ink">
-            Yemi<span className="text-primary">co</span>
-          </span>
+        <a href="#" className="flex shrink-0 items-center">
+          <img src={logo} alt="Yemico Trust" className="h-10 w-auto md:h-12" />
         </a>
 
         <form className="hidden flex-1 items-center rounded-full border bg-card p-1.5 shadow-sm md:flex" onSubmit={(e) => e.preventDefault()}>
@@ -627,7 +622,7 @@ function SiteFooter() {
     <footer className="border-t bg-card">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-14 md:grid-cols-[1.5fr_repeat(3,1fr)] md:px-8">
         <div>
-          <p className="font-display text-2xl font-extrabold text-ink">Yemi<span className="text-primary">co</span></p>
+          <img src={logo} alt="Yemico Trust" className="h-10 w-auto" />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
             A multi-vendor marketplace connecting Bangladeshi farmers, bakeries and pharmacies with families — with a nutritionist checking every shelf.
           </p>

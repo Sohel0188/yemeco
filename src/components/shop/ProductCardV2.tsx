@@ -1,5 +1,4 @@
-import { useCart } from "@/components/shop/cart";
-import { Beef, Box, CalendarDays, Citrus, Droplet, Droplets, Leaf, MapPin, ShieldCheck, ShoppingCart, Sprout, Star, Stethoscope, Zap } from "lucide-react";
+import { Beef, Box, CalendarDays, Citrus, Droplet, Droplets, Leaf, MapPin, ShieldCheck, Sprout, Star, Stethoscope, Zap } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
@@ -20,8 +19,6 @@ export function ProductCardV2({ product, onOpenNutritionist }: Props) {
   const nutritionist = NUTRITIONISTS[product.nutritionistId];
   const n = product.nutrients;
   const isFood = product.category !== "medicine";
-  const { add, lines } = useCart();
-  const qty = lines.find((line) => line.product.id === product.id)?.qty ?? 0;
 
   const nutrients = [
     { label: "Cal", value: n.cal, icon: Zap, tone: "bg-n-cal-soft text-n-cal" },
@@ -135,44 +132,29 @@ export function ProductCardV2({ product, onOpenNutritionist }: Props) {
         </section>
       </div>
 
-      <footer className="mx-2 mb-2 flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#e9fbdc] via-[#e5f4ff] to-[#f0e3ff] p-2 @min-[36rem]:mx-3 @min-[36rem]:mb-3 @min-[36rem]:gap-3 @min-[36rem]:p-4">
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-1 @min-[36rem]:px-1">
-          {product.organic ? (
-            <p className="inline-flex items-center gap-1 whitespace-nowrap text-[0.65rem] font-extrabold text-[#125a1c] @min-[36rem]:gap-2 @min-[36rem]:text-base">
-              <Leaf className="size-3.5 shrink-0 fill-leaf text-leaf @min-[36rem]:size-5" /> Organic Product
-            </p>
-          ) : (
-            <p className="inline-flex items-center gap-1 whitespace-nowrap text-[0.65rem] font-extrabold text-sky-deep @min-[36rem]:gap-2 @min-[36rem]:text-base">
-              <ShieldCheck className="size-3.5 shrink-0 @min-[36rem]:size-5" /> {isFood ? "Quality Tested" : "DGDA Certified"}
-            </p>
-          )}
-          <p className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] text-ink @min-[36rem]:text-base">
-            <CalendarDays className="size-3.5 shrink-0 text-leaf-deep @min-[36rem]:size-4" />
-            <span>
-              {product.dateLabel}: <strong>{product.date}</strong>
-            </span>
+      <footer className="mx-2 mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl bg-gradient-to-r from-[#e9fbdc] via-[#e5f4ff] to-[#f0e3ff] p-2 @min-[36rem]:mx-3 @min-[36rem]:mb-3 @min-[36rem]:p-4">
+        <p className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] text-ink @min-[36rem]:text-base">
+          <CalendarDays className="size-3.5 shrink-0 text-leaf-deep @min-[36rem]:size-4" />
+          <span>
+            {product.dateLabel}: <strong>{product.date}</strong>
+          </span>
+        </p>
+        {product.organic ? (
+          <p className="inline-flex items-center gap-1 whitespace-nowrap text-[0.65rem] font-extrabold text-[#125a1c] @min-[36rem]:gap-2 @min-[36rem]:text-base">
+            <Leaf className="size-3.5 shrink-0 fill-leaf text-leaf @min-[36rem]:size-5" /> Organic Product
           </p>
-        </div>
-
-        <div className="flex w-[9.25rem] shrink-0 flex-col gap-1.5 rounded-2xl bg-white/70 px-2 py-1.5">
-          <div className="flex items-baseline justify-between gap-1">
-            <span className="text-[11.4px] font-bold text-ink/70">Price</span>
-            <span className="flex items-baseline gap-1">
-              <span className="font-display text-[15px] font-extrabold text-ink">৳{product.sellPrice}</span>
-              {product.sellPrice < product.price && (
-                <span className="text-[11.4px] font-bold text-ink/50 line-through">৳{product.price}</span>
-              )}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => add(product)}
-            className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-ink px-2 py-1.5 text-[0.7rem] font-semibold text-ink-foreground transition hover:bg-ink/90"
-          >
-            <ShoppingCart className="size-3.5" />
-            {qty > 0 ? `Added · ${qty}` : "Add to cart"}
-          </button>
-        </div>
+        ) : (
+          <p className="inline-flex items-center gap-1 whitespace-nowrap text-[0.65rem] font-extrabold text-sky-deep @min-[36rem]:gap-2 @min-[36rem]:text-base">
+            <ShieldCheck className="size-3.5 shrink-0 @min-[36rem]:size-5" /> {isFood ? "Quality Tested" : "DGDA Certified"}
+          </p>
+        )}
+        <p className="ml-auto inline-flex items-baseline gap-1.5 whitespace-nowrap">
+          <span className="text-[11.4px] font-bold text-ink/70">Price</span>
+          <span className="font-display text-[15px] font-extrabold text-ink">৳{product.sellPrice}</span>
+          {product.sellPrice < product.price && (
+            <span className="text-[11.4px] font-bold text-ink/50 line-through">৳{product.price}</span>
+          )}
+        </p>
       </footer>
     </article>
   );

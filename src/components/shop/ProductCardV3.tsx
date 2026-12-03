@@ -1,5 +1,4 @@
-import { useCart } from "@/components/shop/cart";
-import { CalendarDays, Leaf, MapPin, ShieldCheck, ShoppingCart, Star } from "lucide-react";
+import { CalendarDays, Leaf, MapPin, ShieldCheck, Star } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { NUTRITIONISTS, VENDORS, categoryClass, type CategoryId, type Product } from "@/lib/shop-data";
@@ -23,8 +22,6 @@ export function ProductCardV3({ product, onOpenNutritionist }: Props) {
   const nutritionist = NUTRITIONISTS[product.nutritionistId];
   const isFood = product.category !== "medicine";
   const tone = CARD_TONE[product.category];
-  const { add, lines } = useCart();
-  const qty = lines.find((line) => line.product.id === product.id)?.qty ?? 0;
   const filled = Math.round(product.rating);
 
   return (
@@ -85,12 +82,12 @@ export function ProductCardV3({ product, onOpenNutritionist }: Props) {
       </div>
 
       <footer className="flex items-center justify-between gap-2 px-2 py-2 @min-[36rem]:px-3 @min-[36rem]:py-3" style={{ background: tone.soft }}>
-        <div className="min-w-0 text-[0.68rem] font-semibold text-ink @min-[36rem]:text-sm">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[0.68rem] font-semibold text-ink @min-[36rem]:text-sm">
           <p className="flex items-center gap-1">
             <CalendarDays className="size-3.5 shrink-0 @min-[36rem]:size-5" style={{ color: tone.line }} />
             <span className="truncate">{product.date}</span>
           </p>
-          <p className="mt-1 flex items-center gap-1 font-bold">
+          <p className="flex items-center gap-1 font-bold">
             {product.organic ? (
               <>
                 <Leaf className="size-3.5 shrink-0 @min-[36rem]:size-5" style={{ color: tone.line }} />
@@ -113,15 +110,6 @@ export function ProductCardV3({ product, onOpenNutritionist }: Props) {
               <span className="text-[11.4px] font-bold text-ink/50 line-through">৳{product.price}</span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => add(product)}
-            className="inline-flex items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-[0.7rem] font-semibold text-white transition hover:brightness-110"
-            style={{ background: tone.line }}
-          >
-            <ShoppingCart className="size-3.5" />
-            {qty > 0 ? `Added · ${qty}` : "Add to cart"}
-          </button>
         </div>
       </footer>
     </article>
